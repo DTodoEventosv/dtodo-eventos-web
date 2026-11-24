@@ -571,7 +571,7 @@ async function sharePDF(btn){
   try {
     const doc = await buildPDF(); const blob = doc.output("blob");
     const file = new File([blob], pdfName(), {type: "application/pdf"});
-    if (navigator.canShare && navigator.canShare({files: [file]})) {
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({files: [file]})) {
       try { await navigator.share({files: [file], title: "Cotización D'Todo Eventos", text: "Hola D'Todo Eventos, les comparto mi lista con fotos para cotizar."}); }
       catch (e) { if (e && e.name !== "AbortError") { doc.save(pdfName()); } }
     } else {
