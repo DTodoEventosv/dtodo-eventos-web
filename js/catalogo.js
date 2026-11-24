@@ -12,11 +12,6 @@ window.CATEGORIAS = [
     "desc": "Rectangulares, redondas, de coctel, de postre y bar"
   },
   {
-    "id": "numeros",
-    "nombre": "Números de mesa",
-    "desc": "Acrílico, portarretrato y madera"
-  },
-  {
     "id": "infantil",
     "nombre": "Infantil",
     "desc": "Sillas y mesitas para los más pequeños"
@@ -30,6 +25,11 @@ window.CATEGORIAS = [
     "id": "cristaleria",
     "nombre": "Cristalería y vajilla",
     "desc": "Cubiertos, platos, copas, piutters y buffet"
+  },
+  {
+    "id": "numeros",
+    "nombre": "Números de mesa",
+    "desc": "Acrílico, portarretrato y madera"
   },
   {
     "id": "pastel",
