@@ -167,6 +167,10 @@ main{padding-bottom:120px}
 .form .full{grid-column:1/-1}
 .form input,.form textarea,.form select{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 11px;font-size:15px;font-weight:500;color:var(--fg)}
 .form textarea{min-height:64px;resize:vertical}
+.form em{font-style:normal;color:#c02626}
+.form [aria-invalid="true"]{border-color:#c02626;background:#fff4f4}
+.ev-err{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#fde8e8;color:#9b1c1c;font-size:14px;font-weight:700}
+.ev-err[hidden]{display:none}
 .check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px!important;color:var(--fg)!important;font-weight:600!important}
 .check input{width:20px;height:20px}
 @media (max-width:480px){.form{grid-template-columns:1fr}.ln{grid-template-columns:40px minmax(0,1fr) 96px 24px;gap:8px}}
@@ -461,7 +465,7 @@ function message(){
   const head = [];
   if (f.nombre) head.push(`*Nombre:* ${f.nombre}`);
   if (f.fecha){ const d = new Date(f.fecha + "T12:00"); head.push(`*Fecha del evento:* ${isNaN(d) ? f.fecha : d.toLocaleDateString("es-SV", {weekday: "long", day: "numeric", month: "long", year: "numeric"})}`); }
-  if (f.lugar) head.push(`*Lugar:* ${f.lugar}`);
+  if (f.lugar) head.push(`*Dirección de entrega:* ${f.lugar}`);
   if (f.tipo) head.push(`*Tipo de evento:* ${f.tipo}`);
   if (f.entrega) head.push(`*Transporte o retiro:* ${f.entrega}`);
   if (head.length) m += "\n\n" + head.join("\n");
@@ -481,6 +485,33 @@ function updateWA(){
   a.href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(message());
   a.setAttribute("aria-disabled", has ? "false" : "true");
 }
+/* Datos obligatorios para cotizar: nombre, fecha y dirección (la dirección no, si retira en bodega o solo pregunta por el local) */
+function hoyISO(){ const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+function pideDireccion(){ return Object.keys(cart).length > 0 && !/^Retiro/.test(form.entrega || ""); }
+function faltantes(){
+  const t = k => (form[k] || "").trim(), out = [];
+  if (!t("nombre")) out.push(["nombre", "tu nombre"]);
+  if (!t("fecha")) out.push(["fecha", "la fecha del evento"]);
+  else if (t("fecha") < hoyISO()) out.push(["fecha", "una fecha que no haya pasado"]);
+  if (pideDireccion() && !t("lugar")) out.push(["lugar", "la dirección de entrega"]);
+  return out;
+}
+let avisarDatos = false;
+function marcarDatos(){
+  const F = avisarDatos ? faltantes() : [], err = $("#evErr"); if (!err) return F;
+  ["nombre", "fecha", "lugar"].forEach(k => $("#f-" + k).setAttribute("aria-invalid", F.some(x => x[0] === k) ? "true" : "false"));
+  $("#lugarReq").hidden = !pideDireccion();
+  const L = F.map(x => x[1]);
+  err.hidden = !L.length;
+  err.textContent = L.length ? "Para cotizar escribe " + (L.length > 1 ? L.slice(0, -1).join(", ") + " y " : "") + L[L.length - 1] + "." : "";
+  return F;
+}
+function datosCompletos(){
+  avisarDatos = true;
+  const F = marcarDatos(); if (!F.length) return true;
+  const el = $("#f-" + F[0][0]); el.focus(); el.scrollIntoView({block: "center"});
+  return false;
+}
 function openCart(){
   cartOpen = true;
   const v = k => esc(form[k] || "");
@@ -488,20 +519,24 @@ function openCart(){
   <div class="sh-b"><div class="lines" id="cartLines"></div>
   <div class="grp">Datos del evento</div>
   <div class="form" id="evForm">
-    <label>Tu nombre<input id="f-nombre" data-f="nombre" value="${v("nombre")}" autocomplete="name"></label>
-    <label>Fecha del evento<input id="f-fecha" data-f="fecha" type="date" value="${v("fecha")}"></label>
-    <label>Lugar o municipio<input id="f-lugar" data-f="lugar" value="${v("lugar")}" placeholder="Ej. Santa Tecla"></label>
-    <label>Tipo de evento<select id="f-tipo" data-f="tipo">${["", "Boda", "Quince años", "Cumpleaños", "Bautizo / Primera comunión", "Graduación", "Baby shower", "Evento empresarial", "Otro"].map(o => `<option ${form.tipo === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
+    <label><span>Tu nombre <em>*</em></span><input id="f-nombre" data-f="nombre" value="${v("nombre")}" autocomplete="name" required></label>
+    <label><span>Fecha del evento <em>*</em></span><input id="f-fecha" data-f="fecha" type="date" min="${hoyISO()}" value="${v("fecha")}" required></label>
     <label class="full">¿Transporte o retiro?<select id="f-entrega" data-f="entrega">${["", "Necesito transporte", "Retiro en bodega (Ciudad Merliot)"].map(o => `<option ${form.entrega === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
+    <label class="full"><span>Dirección de entrega <em id="lugarReq">*</em></span><input id="f-lugar" data-f="lugar" value="${v("lugar")}" placeholder="Colonia, calle, número de casa y municipio" autocomplete="street-address"></label>
+    <label class="full">Tipo de evento<select id="f-tipo" data-f="tipo">${["", "Boda", "Quince años", "Cumpleaños", "Bautizo / Primera comunión", "Graduación", "Baby shower", "Evento empresarial", "Otro"].map(o => `<option ${form.tipo === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
     <label class="check full"><input id="f-local" type="checkbox" ${interestLocal ? "checked" : ""}>También me interesa el alquiler del local</label>
   </div>
+  <p class="ev-err" id="evErr" role="alert" hidden></p>
   <p class="note">“Enviar PDF por WhatsApp” crea un PDF con las fotos y cantidades de tu lista y lo comparte por WhatsApp. Si tu equipo no permite compartir archivos, el PDF se descarga y se abre WhatsApp para que lo adjuntes. También puedes enviar la lista como texto.</p></div>
   <div class="sh-f"><button class="big wa" type="button" id="pdfBtn" style="flex-basis:100%"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>Enviar PDF por WhatsApp</button><button class="big ghost" type="button" id="copy">Copiar lista</button><a class="big navy" id="sendWA" target="_blank" rel="noopener" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5.1-4.5-.1-.2-1.2-1.6-1.2-3.1s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.4Z"/></svg>Enviar como texto</a></div></div>`);
   drawCartLines();
-  $("#evForm").addEventListener("input", e => { const f = e.target.dataset.f; if (f){ form[f] = e.target.value; persist(); updateWA(); } });
-  $("#evForm").addEventListener("change", e => { const f = e.target.dataset.f; if (f){ form[f] = e.target.value; persist(); updateWA(); } if (e.target.id === "f-local"){ interestLocal = e.target.checked; persist(); refresh(); } });
-  $("#pdfBtn").onclick = e => sharePDF(e.currentTarget);
+  avisarDatos = false; marcarDatos();
+  $("#evForm").addEventListener("input", e => { const f = e.target.dataset.f; if (f){ form[f] = e.target.value; persist(); updateWA(); marcarDatos(); } });
+  $("#evForm").addEventListener("change", e => { const f = e.target.dataset.f; if (f){ form[f] = e.target.value; persist(); updateWA(); marcarDatos(); } if (e.target.id === "f-local"){ interestLocal = e.target.checked; persist(); refresh(); } });
+  $("#pdfBtn").onclick = e => { if (datosCompletos()) sharePDF(e.currentTarget); };
+  $("#sendWA").addEventListener("click", e => { if (!datosCompletos()) e.preventDefault(); });
   $("#copy").onclick = async () => {
+    if (!datosCompletos()) return;
     const t = message();
     try { await navigator.clipboard.writeText(t); toast("Lista copiada"); }
     catch (err) { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Lista copiada"); } catch (e2) { toast("No se pudo copiar"); } ta.remove(); }
@@ -539,11 +574,11 @@ async function buildPDF(){
   const f = form, info = [];
   if (f.nombre) info.push(["Nombre", f.nombre]);
   if (f.fecha) { const d = new Date(f.fecha + "T12:00"); info.push(["Fecha del evento", isNaN(d) ? f.fecha : d.toLocaleDateString("es-SV", {weekday: "long", day: "numeric", month: "long", year: "numeric"})]); }
-  if (f.lugar) info.push(["Lugar", f.lugar]);
+  if (f.lugar) info.push(["Dirección de entrega", f.lugar]);
   if (f.tipo) info.push(["Tipo de evento", f.tipo]);
   if (f.entrega) info.push(["Transporte o retiro", f.entrega]);
   doc.setFontSize(10);
-  for (const [k, v] of info) { doc.setFont("helvetica", "bold"); doc.setTextColor(...navy); doc.text(k + ":", M, y); doc.setFont("helvetica", "normal"); doc.setTextColor(30, 30, 30); doc.text(String(v), M + 44, y); y += 6; }
+  for (const [k, v] of info) { doc.setFont("helvetica", "bold"); doc.setTextColor(...navy); doc.text(k + ":", M, y); doc.setFont("helvetica", "normal"); doc.setTextColor(30, 30, 30); const tx = doc.splitTextToSize(String(v), W - 2 * M - 44); doc.text(tx, M + 44, y); y += 1 + 5 * tx.length; }
   if (info.length) y += 3;
   const L = lineList(); let last = ""; const rowH = 24;
   const head = t => { if (y + 10 + rowH > H - M) { doc.addPage(); y = M; } doc.setFillColor(...navy); doc.roundedRect(M, y, W - 2 * M, 8, 1.5, 1.5, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.setTextColor(255, 255, 255); doc.text(t, M + 4, y + 5.5); y += 11; };
