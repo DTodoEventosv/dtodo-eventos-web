@@ -523,7 +523,7 @@ async function buildPDF(lienzo){
   const doc = lienzo ? new LienzoPDF() : new jsPDF({unit: "mm", format: "letter"});
   // Mismo estilo que la cotización de la app: encabezado compacto y tabla de una línea por artículo
   const W = 215.9, H = 279.4, M = 14, ANCHO = W - 2 * M, PIE = H - 14;
-  const navy = [0, 33, 66], sun = [255, 255, 0], muted = [110, 118, 135], linea = [214, 218, 224], gris = [238, 241, 246];
+  const navy = [0, 33, 66], muted = [110, 118, 135], linea = [214, 218, 224], gris = [238, 241, 246];
   const logo = await loadJpeg(IMG("logo"), 600);
   let y = M;
   if (logo) { const lw = 40, lh = lw * logo.h / logo.w; doc.addImage(logo.d, "JPEG", M, y, lw, lh); }
@@ -587,9 +587,11 @@ async function buildPDF(lienzo){
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
-    doc.setFillColor(...sun); doc.roundedRect(M, PIE - 1, ANCHO, 6, 0, 0, "F");
-    doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.setTextColor(...navy);
-    doc.text("D'Todo Eventos · WhatsApp 7874-7425 · 2289-3031 · dtodoeventos@gmail.com · www.dtodoeventos.info", W / 2, PIE + 3, {align: "center"});
+    // igual que el pie de la cotización de la app
+    doc.setDrawColor(...linea); doc.setLineWidth(0.3); doc.line(M, PIE - 3, W - M, PIE - 3);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...muted);
+    doc.text("2289-3031 · 2278-0020 · 7874-7425 · dtodoeventos@gmail.com", W / 2, PIE + 1, {align: "center"});
+    doc.text("Calle Chiltiupan #40-B, Ciudad Merliot · dtodoeventos.info", W / 2, PIE + 5, {align: "center"});
   }
   return doc;
 }
