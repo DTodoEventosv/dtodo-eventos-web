@@ -560,7 +560,7 @@ async function buildPDF(lienzo){
   };
   const cabe = h => { if (y + h > PIE - 4) { doc.addPage(); y = M; cabecera(); } };
   cabecera();
-  const L = lineList(); let last = "", piezas = 0;
+  const L = lineList(); let last = "";
   for (const l of L) {
     if (l.p.cat !== last) {
       cabe(6 + filaH);
@@ -576,12 +576,10 @@ async function buildPDF(lienzo){
     doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(30, 30, 30);
     const nom = l.p.name; doc.text(nom, M + C1 + C2 + 2, y + (l.v ? 4.2 : 5.6));
     if (l.v) { doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...muted); doc.text(l.v.name, M + C1 + C2 + 2, y + 7.6); }
-    y += filaH; piezas += l.n;
+    y += filaH;
     doc.setDrawColor(...linea); doc.setLineWidth(0.2); doc.line(M, y, W - M, y);
   }
-  cabe(8);
-  doc.setFont("helvetica", "bold"); doc.setFontSize(8.5); doc.setTextColor(...navy);
-  doc.text(`${L.length} ${L.length === 1 ? "artículo" : "artículos"} · ${piezas.toLocaleString("es")} piezas`, W - M, y + 5, {align: "right"}); y += 9;
+  y += 4;
   if (interestLocal) { cabe(8); doc.setFont("helvetica", "bold"); doc.setFontSize(9); doc.setTextColor(...navy); doc.text("También me interesa el alquiler del local (Volcán de San Salvador)", M, y + 4); y += 8; }
   if (f.notas) { doc.setFont("helvetica", "normal"); doc.setFontSize(9); const t = doc.splitTextToSize(f.notas, ANCHO - 14); cabe(6 + t.length * 4.5); doc.setFont("helvetica", "bold"); doc.setTextColor(...navy); doc.text("Notas:", M, y + 4); doc.setFont("helvetica", "normal"); doc.setTextColor(30, 30, 30); doc.text(t, M + 14, y + 4); y += 6 + t.length * 4.5; }
   const pages = doc.getNumberOfPages();
