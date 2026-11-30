@@ -34,12 +34,12 @@ window.CATEGORIAS = [
   {
     "id": "pastel",
     "nombre": "Base para pastel",
-    "desc": "Dorada, plata y madera"
+    "desc": "Dorada, plata, madera y cupcake stand"
   },
   {
     "id": "letras",
     "nombre": "Letras, luces y buzón",
-    "desc": "LOVE, Happy Birthday, número 15, luces italianas, buzón"
+    "desc": "LOVE, Happy Birthday, número 15, luces italianas, lámparas LED y buzón"
   },
   {
     "id": "complementario",
@@ -1058,6 +1058,14 @@ window.SECCIONES = [
    {
     "n": "Celeste",
     "i": "img/cat/manteleria-camino-de-mesa-celeste-cielo.jpg"
+   },
+   {
+    "n": "Dorado",
+    "i": "img/cat/manteleria-laza-camino-dorado.jpg"
+   },
+   {
+    "n": "Plata",
+    "i": "img/cat/manteleria-laza-camino-plata.jpg"
    }
   ]
  },
@@ -1090,14 +1098,6 @@ window.SECCIONES = [
    {
     "n": "Dorado organza",
     "i": "img/cat/manteleria-laza-dorado-organza.jpg"
-   },
-   {
-    "n": "Camino dorado",
-    "i": "img/cat/manteleria-laza-camino-dorado.jpg"
-   },
-   {
-    "n": "Camino plata",
-    "i": "img/cat/manteleria-laza-camino-plata.jpg"
    },
    {
     "n": "Mostaza",
@@ -1307,6 +1307,23 @@ window.SECCIONES = [
    "img/cat/manteleria-ambiente-68.jpg",
    "img/cat/manteleria-ambiente-69.jpg"
   ]
+ },
+ {
+  "cat": "manteleria",
+  "titulo": "Porta servilleta",
+  "tipo": "producto",
+  "nota": null,
+  "items": [
+   {
+    "n": "Porta servilleta de yute",
+    "i": "img/cat/decoracion-porta-servilleta-de-yute.jpg"
+   },
+   {
+    "n": "Porta servilleta dorado",
+    "i": "img/cat/decoracion-porta-servilletas-dorado.jpg"
+   }
+  ],
+  "fotos": []
  },
  {
   "cat": "cristaleria",
@@ -1676,20 +1693,12 @@ window.SECCIONES = [
   "nota": null,
   "items": [
    {
-    "n": "Base postre metal dorado",
-    "i": "img/cat/cristaleria-base-postre-metal-dorado.jpg"
-   },
-   {
     "n": "Cafetera 40 tazas",
     "i": "img/cat/cristaleria-cafetera-40-tazas.jpg"
    },
    {
     "n": "Cafetera 100 tazas",
     "i": "img/cat/cristaleria-cafetera-100-tazas.jpg"
-   },
-   {
-    "n": "Cupcake stand",
-    "i": "img/cat/cristaleria-cupcake-stand.jpg"
    },
    {
     "n": "Fuente de chocolate",
@@ -1715,6 +1724,14 @@ window.SECCIONES = [
    {
     "n": "Base para pastel madera",
     "i": "img/cat/cristaleria-base-para-pastel-madera.jpg"
+   },
+   {
+    "n": "Base postre metal dorado",
+    "i": "img/cat/cristaleria-base-postre-metal-dorado.jpg"
+   },
+   {
+    "n": "Cupcake stand",
+    "i": "img/cat/cristaleria-cupcake-stand.jpg"
    }
   ]
  },
@@ -1756,18 +1773,18 @@ window.SECCIONES = [
   "fotos": []
  },
  {
-  "cat": "complementario",
-  "titulo": "Porta servilleta",
+  "cat": "letras",
+  "titulo": "Lámparas LED",
   "tipo": "producto",
   "nota": null,
   "items": [
    {
-    "n": "Porta servilleta de yute",
-    "i": "img/cat/decoracion-porta-servilleta-de-yute.jpg"
+    "n": "Lámpara LED mariposa",
+    "i": "img/cat/decoracion-lampara-led-mariposa.jpg"
    },
    {
-    "n": "Porta servilleta dorado",
-    "i": "img/cat/decoracion-porta-servilletas-dorado.jpg"
+    "n": "Lámpara LED flores",
+    "i": "img/cat/decoracion-lampara-led-flores.jpg"
    }
   ],
   "fotos": []
@@ -1943,24 +1960,7 @@ window.SECCIONES = [
  },
  {
   "cat": "complementario",
-  "titulo": "Lámparas LED",
-  "tipo": "producto",
-  "nota": null,
-  "items": [
-   {
-    "n": "Lámpara LED mariposa",
-    "i": "img/cat/decoracion-lampara-led-mariposa.jpg"
-   },
-   {
-    "n": "Lámpara LED flores",
-    "i": "img/cat/decoracion-lampara-led-flores.jpg"
-   }
-  ],
-  "fotos": []
- },
- {
-  "cat": "complementario",
-  "titulo": "Salas lounge y mesas de postre",
+  "titulo": "Salas lounge",
   "tipo": "producto",
   "nota": null,
   "items": [
