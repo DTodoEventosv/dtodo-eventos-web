@@ -1060,6 +1060,14 @@ window.SECCIONES = [
     "i": "img/cat/manteleria-camino-de-mesa-celeste-cielo.jpg"
    },
    {
+    "n": "Beige",
+    "i": "img/cat/manteleria-camino-de-mesa-beige.jpg"
+   },
+   {
+    "n": "Rosado",
+    "i": "img/cat/manteleria-camino-de-mesa-rosado.jpg"
+   },
+   {
     "n": "Dorado",
     "i": "img/cat/manteleria-laza-camino-dorado.jpg"
    },
