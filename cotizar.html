@@ -475,7 +475,7 @@ function message(){
   const head = [];
   if (f.nombre) head.push(`*Nombre:* ${f.nombre}`);
   if (f.fecha){ const d = new Date(f.fecha + "T12:00"); head.push(`*Fecha del evento:* ${isNaN(d) ? f.fecha : d.toLocaleDateString("es-SV", {weekday: "long", day: "numeric", month: "long", year: "numeric"})}`); }
-  if (f.lugar) head.push(`*Dirección de entrega:* ${f.lugar}`);
+  if (f.lugar) head.push(`*Dirección:* ${f.lugar}`);
   if (f.tipo) head.push(`*Tipo de evento:* ${f.tipo}`);
   if (f.entrega) head.push(`*Entrega:* ${f.entrega}`);
   if (head.length) m += "\n\n" + head.join("\n");
@@ -503,7 +503,7 @@ function faltantes(){
   if (pidePedido && t("telefono").replace(/\D/g, "").length < 8) out.push(["telefono", "tu número de WhatsApp"]);
   if (!t("fecha")) out.push(["fecha", "la fecha del evento"]);
   else if (t("fecha") < hoyISO()) out.push(["fecha", "una fecha que no haya pasado"]);
-  if (pideDireccion() && !t("lugar")) out.push(["lugar", "la dirección de entrega"]);
+  if (pideDireccion() && !t("lugar")) out.push(["lugar", "la dirección"]);
   return out;
 }
 let avisarDatos = false, pidePedido = true; /* el WhatsApp siempre se pide: es a donde se manda la cotización */
@@ -534,7 +534,7 @@ function openCart(){
     <input id="f-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
     <label><span>Fecha del evento <em>*</em></span><input id="f-fecha" data-f="fecha" type="date" min="${hoyISO()}" value="${v("fecha")}" required></label>
     <label class="full">¿Entrega o retiro?<select id="f-entrega" data-f="entrega">${["", "Necesito entrega a domicilio", "Retiro en bodega (Ciudad Merliot)"].map(o => `<option ${form.entrega === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
-    <label class="full"><span>Dirección de entrega <em id="lugarReq">*</em></span><input id="f-lugar" data-f="lugar" value="${v("lugar")}" placeholder="Colonia, calle, número de casa y municipio" autocomplete="street-address"></label>
+    <label class="full"><span>Dirección <em id="lugarReq">*</em></span><input id="f-lugar" data-f="lugar" value="${v("lugar")}" placeholder="Colonia, calle, número de casa y municipio" autocomplete="street-address"></label>
     <label class="full">Tipo de evento<select id="f-tipo" data-f="tipo">${["", "Boda", "Quince años", "Cumpleaños", "Bautizo / Primera comunión", "Graduación", "Baby shower", "Evento empresarial", "Otro"].map(o => `<option ${form.tipo === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
     <label class="full">Notas<textarea id="f-notas" data-f="notas" placeholder="Horario, cantidad de invitados, colores del evento…">${v("notas")}</textarea></label>
     <label class="check full"><input id="f-local" type="checkbox" ${interestLocal ? "checked" : ""}>También me interesa el alquiler del local</label>
