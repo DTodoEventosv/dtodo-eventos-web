@@ -92,6 +92,15 @@ main{padding-bottom:120px}
 .empty-search{color:var(--muted);padding:30px 0;text-align:center}
 
 /* local + contact */
+.galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.galeria img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px}
+@media (max-width:720px){.galeria{grid-template-columns:1fr 1fr}}
+.faq{max-width:760px;margin:0 auto;display:grid;gap:8px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.faq summary{font-weight:700;color:var(--navy);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.faq summary::after{content:"+";font-weight:800;color:var(--muted)}
+.faq details[open] summary::after{content:"–"}
+.faq p{margin:8px 0 0;color:var(--muted);font-size:14.5px}
 .local{text-align:center;display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
 .local .pics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .local .pics img{border-radius:12px;aspect-ratio:1;object-fit:cover;width:100%}
@@ -215,6 +224,16 @@ main{padding-bottom:120px}
   </div>
 </section>
 
+<section class="wrap sec" id="temporada">
+  <div class="sec-h"><span class="brush">Eventos de esta temporada</span><small>Montajes reales de D'Todo Eventos</small></div>
+  <div class="galeria"><img src="img/cotizar/temporada-1.webp" alt="Montaje de D'Todo Eventos, temporada navideña" loading="lazy"><img src="img/cotizar/temporada-2.webp" alt="Montaje de D'Todo Eventos, temporada navideña" loading="lazy"><img src="img/cotizar/temporada-3.webp" alt="Montaje de D'Todo Eventos, temporada navideña" loading="lazy"><img src="img/cotizar/temporada-4.webp" alt="Montaje de D'Todo Eventos, temporada navideña" loading="lazy"><img src="img/cotizar/temporada-5.webp" alt="Montaje de D'Todo Eventos, temporada navideña" loading="lazy"><img src="img/cotizar/temporada-6.webp" alt="Montaje de D'Todo Eventos, temporada navideña" loading="lazy"></div>
+</section>
+
+<section class="wrap sec" id="preguntas">
+  <div class="sec-h"><span class="brush">Preguntas frecuentes</span></div>
+  <div class="faq"><details><summary>¿Cómo aparto mi fecha?</summary><p>Solicita tu cotización. Cuando la aceptes, tu fecha queda reservada con el anticipo que indica la cotización (en noviembre y diciembre es del 50%).</p></details><details><summary>¿Cuánto cuesta el transporte?</summary><p>Varía según la distancia y va incluido en tu cotización. También puedes retirar en nuestra bodega en Ciudad Merliot con un depósito reembolsable.</p></details><details><summary>¿Por cuánto tiempo es el alquiler?</summary><p>Por 24 horas. Las entregas y retiros son sin hora específica; en domingo u horas no laborales hay un cargo extra.</p></details><details><summary>¿Incluye el montaje?</summary><p>No. El montaje tiene un costo adicional; pídelo en las notas de tu solicitud.</p></details><details><summary>¿Cómo puedo pagar?</summary><p>En efectivo, cheque o transferencia. Los precios incluyen IVA.</p></details><details><summary>¿Qué pasa si algo se daña o se pierde?</summary><p>Se cobra el valor del equipo dañado o perdido. Si se devuelve con atraso, se cobra el valor de la factura por cada día.</p></details></div>
+</section>
+
 <section class="contacto" id="contacto">
   <div class="wrap">
     <div class="c-head"><h2>Contáctanos</h2><p>Escríbenos o llámanos para cotizar tu evento.</p></div>
@@ -236,7 +255,7 @@ main{padding-bottom:120px}
 </section>
 <footer class="footer">D'Todo Eventos · Alquileres y más · <span id="anio"></span></footer>
 
-<div class="bar"><div class="bar-in hide" id="bar"><div><b id="barN">0 artículos</b><span id="barS">en tu lista</span></div><button type="button" id="openCart">Ver y enviar</button></div></div>
+<div class="bar"><div class="bar-in hide" id="bar"><div><b id="barN">0 artículos</b><span id="barS">en tu lista</span></div><button type="button" id="openCart">Ver mi lista</button></div></div>
 <div id="layer"></div>
 
 <script>
