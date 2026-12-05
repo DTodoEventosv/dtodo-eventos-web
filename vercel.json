@@ -2,12 +2,14 @@
   "cleanUrls": true,
   "redirects": [
     { "source": "/inicio", "destination": "/", "permanent": true },
-    { "source": "/Servicios/sillas", "destination": "/catalogo#sillas", "permanent": true },
-    { "source": "/Servicios/mesas", "destination": "/catalogo#mesas", "permanent": true },
-    { "source": "/Servicios/:path(manteler.*)", "destination": "/catalogo#manteleria", "permanent": true },
-    { "source": "/Servicios/:path(cristaler.*)", "destination": "/catalogo#cristaleria", "permanent": true },
-    { "source": "/Servicios/letras-y-luces", "destination": "/catalogo#letras", "permanent": true },
-    { "source": "/Servicios/:path*", "destination": "/catalogo", "permanent": true },
+    { "source": "/catalogo", "destination": "/cotizar", "permanent": true },
+    { "source": "/catalogo.html", "destination": "/cotizar", "permanent": true },
+    { "source": "/Servicios/sillas", "destination": "/cotizar#sillas", "permanent": true },
+    { "source": "/Servicios/mesas", "destination": "/cotizar#mesas", "permanent": true },
+    { "source": "/Servicios/:path(manteler.*)", "destination": "/cotizar#manteleria", "permanent": true },
+    { "source": "/Servicios/:path(cristaler.*)", "destination": "/cotizar#cristaleria", "permanent": true },
+    { "source": "/Servicios/letras-y-luces", "destination": "/cotizar#letras", "permanent": true },
+    { "source": "/Servicios/:path*", "destination": "/cotizar", "permanent": true },
     { "source": "/contacto", "destination": "/#contacto", "permanent": true }
   ],
   "headers": [

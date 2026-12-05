@@ -72,7 +72,7 @@
       var secs = SECS.filter(function (s) { return s.cat === c.id; });
       var total = secs.reduce(function (a, s) { return a + s.items.length; }, 0);
       var img = PORTADAS[c.id] || (secs[0] && (secs[0].fotos[0] || secs[0].items[0].i));
-      return '<a class="cat-card" href="catalogo.html#' + c.id + '">' +
+      return '<a class="cat-card" href="cotizar.html#' + c.id + '">' +
         '<img src="' + src(img) + '" alt="" loading="lazy">' +
         '<span class="cuenta">' + total + ' artículos</span>' +
         '<div class="info"><h3>' + esc(c.nombre) + '</h3><p>' + esc(c.desc) + '</p></div></a>';
