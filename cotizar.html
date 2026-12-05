@@ -41,7 +41,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo img{display:block;width:100%}
 .top h1{color:var(--navy);font-family:var(--display);font-weight:400;font-size:clamp(30px,6vw,46px);line-height:1;margin:16px 0 6px;letter-spacing:.5px}
 .top p{margin:0 auto;max-width:56ch;font-size:16px;color:var(--muted)}
-.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none;counter-reset:s}
+.steps{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;padding:0;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;background:var(--chip);border:1px solid var(--line);color:var(--navy);border-radius:999px;padding:5px 12px 5px 6px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px}
 .steps li::before{content:counter(s);width:20px;height:20px;border-radius:50%;background:var(--sun);color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:800}
 .hero-img{width:220px;aspect-ratio:1;border-radius:18px;object-fit:cover;box-shadow:var(--shadow)}
@@ -188,6 +188,7 @@ main{padding-bottom:120px}
     <div>
       <a class="logo" href="/" aria-label="Ir a la página de inicio"><img src="img/cotizar/logo.webp" alt="D'Todo Eventos · Alquileres y más"></a>
       <p>Alquiler de sillas, mesas, mantelería, cristalería, toldos y más. Marca lo que necesitas para tu evento y solicita tu cotización.</p>
+      <ol class="steps"><li>Elige lo que necesitas</li><li>Solicita tu cotización</li><li>Te la enviamos por WhatsApp</li></ol>
     </div>
   </div>
 </header>
@@ -492,7 +493,7 @@ function openCart(){
     <label class="check full"><input id="f-local" type="checkbox" ${interestLocal ? "checked" : ""}>También me interesa el alquiler del local</label>
   </div>
   <p class="ev-err" id="evErr" role="alert" hidden></p>
-  <p class="note">Toca “Solicitar cotización” y te enviamos tu cotización por WhatsApp.</p></div>
+  <p class="note">Toca “Solicitar cotización” y te la enviamos por WhatsApp en horario de atención. Solicitar no te compromete: confirmamos la disponibilidad y el transporte según tu zona.</p></div>
   <div class="sh-f"><button class="big pedido" type="button" id="pedidoBtn">Solicitar cotización</button></div></div>`);
   drawCartLines();
   avisarDatos = false; marcarDatos();
@@ -518,7 +519,7 @@ async function enviarPedido(btn){
     }
     const nombre = (f.nombre || "").trim().split(/\s+/)[0];
     cart = {}; interestLocal = false;
-    $(".sheet .sh-b").innerHTML = `<div class="listo"><h3>¡Listo${nombre ? ", " + esc(nombre) : ""}!</h3><p>Recibimos tu solicitud. En breve te enviamos tu cotización por WhatsApp${f.telefono ? " al " + esc(f.telefono) : ""}.</p><button class="big navy" type="button" data-close>Cerrar</button></div>`;
+    $(".sheet .sh-b").innerHTML = `<div class="listo"><h3>¡Listo${nombre ? ", " + esc(nombre) : ""}!</h3><p>Recibimos tu solicitud. Te enviamos tu cotización por WhatsApp${f.telefono ? " al " + esc(f.telefono) : ""} en horario de atención, con la disponibilidad y el transporte según tu zona.</p><button class="big navy" type="button" data-close>Cerrar</button></div>`;
     const pie = $(".sheet .sh-f"); if (pie) pie.remove();
   } catch (e) {
     err.hidden = false; err.textContent = "No hay conexión en este momento. Intenta de nuevo en un momento.";
