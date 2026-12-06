@@ -181,6 +181,8 @@ main{padding-bottom:120px}
 .form [aria-invalid="true"]{border-color:#c02626;background:#fff4f4}
 .ev-err{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#fde8e8;color:#9b1c1c;font-size:14px;font-weight:700}
 .ev-err[hidden]{display:none}
+.cambio{max-width:1180px;margin:12px auto 0;padding:12px 16px;border-radius:12px;background:#fff7d6;border:2px solid #f5b800;color:#13284a;font-size:15px}.cambio[hidden]{display:none}.cambio b{font-weight:800}
+.fijo{opacity:.85}.fijo .t small{color:var(--muted)}
 .check{flex-direction:row!important;align-items:center;gap:8px!important;font-size:14px!important;color:var(--fg)!important;font-weight:600!important}
 .check input{width:20px;height:20px}
 @media (max-width:480px){.form{grid-template-columns:1fr}.ln{grid-template-columns:40px minmax(0,1fr) 96px 24px;gap:8px}}
@@ -238,6 +240,7 @@ main{padding-bottom:120px}
   </div>
 </nav>
 
+<div class="cambio" id="cambio" role="status" hidden></div>
 <main class="wrap" id="main"></main>
 
 <section class="wrap sec" id="local">
@@ -298,6 +301,27 @@ const catName = Object.fromEntries(DATA.cats);
 const byId = Object.fromEntries(DATA.products.map(p => [p.id, p]));
 
 let cart = {}, form = {}, interestLocal = false;
+/* ?cambio=<token del enlace>: el cliente modifica la cotización que le enviamos */
+let CAMBIO = new URLSearchParams(location.search).get("cambio"), FIJOS = [];
+async function cargarCambio(){
+  if (!CAMBIO) return;
+  const box = $("#cambio");
+  try {
+    const r = await fetch(SB + "/rest/v1/rpc/cotizacion_para_web", {method: "POST", headers: {apikey: SB_KEY, "Content-Type": "application/json"}, body: JSON.stringify({p_token: CAMBIO})});
+    const d = r.ok ? await r.json() : null;
+    if (!d) { CAMBIO = null; box.innerHTML = "Esta cotización ya no se puede modificar en línea. <b>Escríbenos por WhatsApp</b> y te ayudamos."; box.hidden = false; return; }
+    for (const it of d.items){
+      const [pid, vid] = it.k.split("|"), p = byId[pid];
+      if (p && (!vid || (p.variants || []).some(v => v.id === vid))) cart[it.k] = it.n;
+      else FIJOS.push({k: it.k, n: it.n, w: it.k}); /* ya no sale en la web: se manda igual */
+    }
+    FIJOS = FIJOS.concat(d.fijos);
+    form = {nombre: d.nombre || "", telefono: d.telefono || "", fecha: d.fecha || "", entrega: d.entrega || "", lugar: d.lugar || ""};
+    box.innerHTML = `Estás modificando tu <b>cotización N.º ${esc(d.numero)}</b>. Agrega, quita o cambia lo que necesites y toca <b>«Enviar cambios»</b>.`;
+    box.hidden = false;
+    render(); refresh(); openCart();
+  } catch (e) { CAMBIO = null; box.innerHTML = "No pudimos cargar tu cotización. Intenta de nuevo o escríbenos por WhatsApp."; box.hidden = false; }
+}
 try { localStorage.removeItem("dtodo-cot"); } catch (e) {} /* la lista empieza vacía en cada visita */
 function persist(){ /* la lista no se guarda entre visitas */ }
 
@@ -463,7 +487,8 @@ function drawCartLines(){
     const pic = l.v && l.v.img ? `<span class="sq" style="background-image:url(${IMG(l.v.img)})"></span>` : `<img src="${IMG(l.p.img)}" alt="">`;
     html += `<div class="ln">${pic}<div class="t">${esc(l.p.name)}${l.v ? `<small>${esc(l.v.name)}</small>` : ""}</div>${stepper(l.k)}<button class="rm" type="button" data-rm="${esc(l.k)}" aria-label="Quitar">×</button></div>`;
   }
-  if (!L.length) html = `<p class="note">Aún no has agregado artículos.${interestLocal ? " Tu consulta incluye el alquiler del local." : ""}</p>`;
+  if (FIJOS.length){ html += `<div class="grp">Se mantiene de tu cotización</div>` + FIJOS.map(f => `<div class="ln fijo"><div class="t">${esc(f.w)}<small>Lo ajustamos nosotros; si quieres cambiarlo, dinos en Notas</small></div><b>${f.n.toLocaleString("es")}</b></div>`).join(""); }
+  if (!L.length && !FIJOS.length) html = `<p class="note">Aún no has agregado artículos.${interestLocal ? " Tu consulta incluye el alquiler del local." : ""}</p>`;
   box.innerHTML = html;
   updateWA();
 }
@@ -526,7 +551,7 @@ function openCart(){
   cartOpen = true;
   const v = k => esc(form[k] || "");
   openLayer(`<div class="sheet" role="dialog" aria-modal="true" aria-label="Tu lista"><div class="sh-h"><h2>Tu lista para cotizar</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
-  <div class="sh-b"><div class="lines" id="cartLines"></div>
+  <div class="sh-b">${CAMBIO ? `<p class="cambio" style="margin:0 0 10px">Para agregar otros artículos, cierra tu lista (×) y elígelos del catálogo.</p>` : ""}<div class="lines" id="cartLines"></div>
   <div class="grp">Datos del evento</div>
   <div class="form" id="evForm">
     <label><span>Tu nombre <em>*</em></span><input id="f-nombre" data-f="nombre" value="${v("nombre")}" autocomplete="name" required></label>
@@ -541,7 +566,7 @@ function openCart(){
   </div>
   <p class="ev-err" id="evErr" role="alert" hidden></p>
   <p class="note">Toca “Solicitar cotización” y te la enviamos por WhatsApp en horario de atención. Solicitar no te compromete: confirmamos la disponibilidad y el transporte según tu zona.</p></div>
-  <div class="sh-f"><button class="big pedido" type="button" id="pedidoBtn">Solicitar cotización</button></div></div>`);
+  <div class="sh-f"><button class="big pedido" type="button" id="pedidoBtn">${CAMBIO ? "Enviar cambios" : "Solicitar cotización"}</button></div></div>`);
   drawCartLines();
   avisarDatos = false; marcarDatos();
   $("#evForm").addEventListener("input", e => { const f = e.target.dataset.f; if (f){ form[f] = e.target.value; persist(); updateWA(); marcarDatos(); } });
@@ -549,15 +574,15 @@ function openCart(){
   $("#pedidoBtn").onclick = e => { if (datosCompletos()) enviarPedido(e.currentTarget); };
 }
 async function enviarPedido(btn){
-  if (!Object.keys(cart).length) { toast(interestLocal ? "Para el local escríbenos por WhatsApp" : "Agrega artículos a tu lista"); return; }
+  if (!Object.keys(cart).length && !FIJOS.length) { toast(interestLocal ? "Para el local escríbenos por WhatsApp" : "Agrega artículos a tu lista"); return; }
   const f = form, err = $("#evErr");
-  const items = lineList().map(l => ({k: l.k, n: l.n, w: l.p.name + (l.v ? " — " + l.v.name : "")}));
+  const items = lineList().map(l => ({k: l.k, n: l.n, w: l.p.name + (l.v ? " — " + l.v.name : "")})).concat(FIJOS.filter(f => f.k));
   const old = btn.innerHTML; btn.textContent = "Enviando…"; btn.setAttribute("aria-disabled", "true"); btn.disabled = true;
   try {
     const r = await fetch(SB + "/rest/v1/rpc/crear_pedido_web", {
       method: "POST",
       headers: {apikey: SB_KEY, "Content-Type": "application/json"},
-      body: JSON.stringify({p: {nombre: f.nombre, telefono: f.telefono, fecha: f.fecha, entrega: f.entrega, lugar: f.lugar, tipo: f.tipo, notas: f.notas, local: interestLocal, items, trampa: ($("#f-web") || {}).value || ""}})
+      body: JSON.stringify({p: {nombre: f.nombre, telefono: f.telefono, fecha: f.fecha, entrega: f.entrega, lugar: f.lugar, tipo: f.tipo, notas: f.notas, local: interestLocal, items, cambio: CAMBIO || undefined, trampa: ($("#f-web") || {}).value || ""}})
     });
     if (!r.ok) {
       let m = ""; try { m = (await r.json()).message || ""; } catch (e2) {}
@@ -565,8 +590,9 @@ async function enviarPedido(btn){
       btn.innerHTML = old; btn.removeAttribute("aria-disabled"); btn.disabled = false; return;
     }
     const nombre = (f.nombre || "").trim().split(/\s+/)[0];
-    cart = {}; interestLocal = false;
-    $(".sheet .sh-b").innerHTML = `<div class="listo"><h3>¡Listo${nombre ? ", " + esc(nombre) : ""}!</h3><p>Recibimos tu solicitud. Te enviamos tu cotización por WhatsApp${f.telefono ? " al " + esc(f.telefono) : ""} en horario de atención, con la disponibilidad y el transporte según tu zona.</p><button class="big navy" type="button" data-close>Cerrar</button></div>`;
+    cart = {}; interestLocal = false; FIJOS = [];
+    const eraCambio = !!CAMBIO; CAMBIO = null; $("#cambio").hidden = true;
+    $(".sheet .sh-b").innerHTML = `<div class="listo"><h3>¡Listo${nombre ? ", " + esc(nombre) : ""}!</h3><p>${eraCambio ? "Recibimos tus cambios. Te enviamos tu cotización actualizada" : "Recibimos tu solicitud. Te enviamos tu cotización"} por WhatsApp${f.telefono ? " al " + esc(f.telefono) : ""} en horario de atención, con la disponibilidad y el transporte según tu zona.</p><button class="big navy" type="button" data-close>Cerrar</button></div>`;
     const pie = $(".sheet .sh-f"); if (pie) pie.remove();
   } catch (e) {
     err.hidden = false; err.textContent = "No hay conexión en este momento. Intenta de nuevo en un momento.";
@@ -581,6 +607,7 @@ try { $("#anio").textContent = new Date().getFullYear(); } catch (e) {}
 
 let tq; $("#q").addEventListener("input", () => { clearTimeout(tq); tq = setTimeout(() => { render(); spy(); }, 120); });
 render(); refresh(); spy();
+cargarCambio();
 if (location.hash && document.getElementById(location.hash.slice(1))) setTimeout(() => { const t = document.getElementById(location.hash.slice(1)); const off = (document.querySelector(".sitio") ? document.querySelector(".sitio").offsetHeight : 0) + document.querySelector(".rail").offsetHeight + 8; window.scrollTo(0, t.getBoundingClientRect().top + window.pageYOffset - off); }, 80);
 { const mb = document.querySelector(".sitio-menu"), nv = document.getElementById("sitio-nav"); mb.addEventListener("click", () => { const o = nv.classList.toggle("abierto"); mb.setAttribute("aria-expanded", o); }); }
 </script>
