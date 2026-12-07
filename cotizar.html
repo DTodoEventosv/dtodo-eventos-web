@@ -611,5 +611,6 @@ cargarCambio();
 if (location.hash && document.getElementById(location.hash.slice(1))) setTimeout(() => { const t = document.getElementById(location.hash.slice(1)); const off = (document.querySelector(".sitio") ? document.querySelector(".sitio").offsetHeight : 0) + document.querySelector(".rail").offsetHeight + 8; window.scrollTo(0, t.getBoundingClientRect().top + window.pageYOffset - off); }, 80);
 { const mb = document.querySelector(".sitio-menu"), nv = document.getElementById("sitio-nav"); mb.addEventListener("click", () => { const o = nv.classList.toggle("abierto"); mb.setAttribute("aria-expanded", o); }); }
 </script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
