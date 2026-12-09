@@ -1049,11 +1049,11 @@ window.SECCIONES = [
   "items": [
    {
     "n": "Verde",
-    "i": "img/cat/manteleria-camino-de-mesa-verde-salvia.jpg"
+    "i": "img/cat/manteleria-camino-de-mesa-verde-salvia.jpg?v=2"
    },
    {
     "n": "Terracota",
-    "i": "img/cat/manteleria-camino-de-mesa-rojo-oxido.jpg"
+    "i": "img/cat/manteleria-camino-de-mesa-rojo-oxido.jpg?v=2"
    },
    {
     "n": "Celeste",
@@ -1061,11 +1061,11 @@ window.SECCIONES = [
    },
    {
     "n": "Beige",
-    "i": "img/cat/manteleria-camino-de-mesa-beige.jpg"
+    "i": "img/cat/manteleria-camino-de-mesa-beige.jpg?v=2"
    },
    {
     "n": "Rosado",
-    "i": "img/cat/manteleria-camino-de-mesa-rosado.jpg"
+    "i": "img/cat/manteleria-camino-de-mesa-rosado.jpg?v=2"
    },
    {
     "n": "Dorado",
