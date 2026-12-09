@@ -147,6 +147,7 @@ main{padding-bottom:120px}
 .sh-b{overflow-y:auto;padding:14px var(--gut-r) 16px var(--gut-l);display:flex;flex-direction:column;gap:14px}
 .sh-f{border-top:1px solid var(--line);padding:12px var(--gut-r) calc(12px + env(safe-area-inset-bottom,0px)) var(--gut-l);display:flex;gap:8px;flex-wrap:wrap}
 .note{color:var(--muted);font-size:12.5px;margin:0;text-align:center}
+.zona{grid-column:1/-1;margin:-4px 0 0;padding:10px 12px;border-radius:12px;background:#fff7e0;border:1.5px solid #f5b800;color:#5a4300;font-size:13.5px;line-height:1.4}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:10px}
 .vg{border:0;border-radius:12px;padding:4px;text-align:center;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
 .vg.has{background:#fff8de;box-shadow:0 0 0 2px var(--sun) inset}
@@ -521,6 +522,19 @@ function updateWA(){
 }
 /* Datos obligatorios para cotizar: nombre, fecha y dirección (la dirección no, si retira en bodega o solo pregunta por el local) */
 function hoyISO(){ const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+/* Solo se entrega a domicilio en San Salvador y La Libertad. La dirección se escribe a mano: si menciona otra zona se avisa (no bloquea). */
+const SIN_COBERTURA = [
+  ["San Miguel", /\bsan miguel\b(?!ito)/], ["Usulután", /\busulutan\b/], ["La Unión", /\bla union\b/], ["Morazán", /\b(gotera|perquin)\b/],
+  ["Santa Ana", /\b(santa ana|chalchuapa|metapan|coatepeque)\b/], ["Ahuachapán", /\b(ahuachapan|atiquizaya|apaneca|ataco)\b/],
+  ["Sonsonate", /\b(sonsonate|izalco|acajutla|nahuizalco|juayua|armenia|los cobanos)\b/],
+  ["Chalatenango", /\b(chalatenango|la palma)\b/], ["Cabañas", /\b(sensuntepeque|ilobasco)\b/],
+  ["San Vicente", /\bsan vicente\b/], ["La Paz", /\b(zacatecoluca|costa del sol|san luis talpa|olocuilta|la herradura)\b/],
+  ["Cuscatlán", /\b(cojutepeque|suchitoto)\b/],
+];
+function zonaSinCobertura(t){
+  const x = (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return (SIN_COBERTURA.find(([, re]) => re.test(x)) || [])[0] || null;
+}
 function pideDireccion(){ return Object.keys(cart).length > 0 && !/^Retiro/.test(form.entrega || ""); }
 function faltantes(){
   const t = k => (form[k] || "").trim(), out = [];
@@ -536,6 +550,12 @@ function marcarDatos(){
   const F = avisarDatos ? faltantes() : [], err = $("#evErr"); if (!err) return F;
   ["nombre", "telefono", "fecha", "lugar"].forEach(k => $("#f-" + k).setAttribute("aria-invalid", F.some(x => x[0] === k) ? "true" : "false"));
   $("#lugarReq").hidden = !pideDireccion();
+  const z = pideDireccion() ? zonaSinCobertura(form.lugar) : null, za = $("#zonaAviso");
+  if (za && za.dataset.z !== (z || "")) {
+    za.dataset.z = z || "";
+    za.hidden = !z;
+    za.innerHTML = z ? `Lo sentimos, por el momento no tenemos cobertura en <b>${esc(z)}</b>.` : "";
+  }
   const L = F.map(x => x[1]);
   err.hidden = !L.length;
   err.textContent = L.length ? "Para cotizar escribe " + (L.length > 1 ? L.slice(0, -1).join(", ") + " y " : "") + L[L.length - 1] + "." : "";
@@ -560,6 +580,7 @@ function openCart(){
     <label><span>Fecha del evento <em>*</em></span><input id="f-fecha" data-f="fecha" type="date" min="${hoyISO()}" value="${v("fecha")}" required></label>
     <label class="full">¿Entrega o retiro?<select id="f-entrega" data-f="entrega">${["", "Necesito entrega a domicilio", "Retiro en bodega (Ciudad Merliot)"].map(o => `<option ${form.entrega === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
     <label class="full"><span>Dirección <em id="lugarReq">*</em></span><input id="f-lugar" data-f="lugar" value="${v("lugar")}" placeholder="Colonia, calle, número de casa y municipio" autocomplete="street-address"></label>
+    <div class="zona" id="zonaAviso" role="status" hidden></div>
     <label class="full">Tipo de evento<select id="f-tipo" data-f="tipo">${["", "Boda", "Quince años", "Cumpleaños", "Bautizo / Primera comunión", "Graduación", "Baby shower", "Evento empresarial", "Otro"].map(o => `<option ${form.tipo === o ? "selected" : ""} value="${o}">${o || "Seleccionar"}</option>`).join("")}</select></label>
     <label class="full">Notas<textarea id="f-notas" data-f="notas" placeholder="Horario, cantidad de invitados, colores del evento…">${v("notas")}</textarea></label>
     <label class="check full"><input id="f-local" type="checkbox" ${interestLocal ? "checked" : ""}>También me interesa el alquiler del local</label>
